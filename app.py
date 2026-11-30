@@ -4,10 +4,13 @@ import cv2
 from PIL import Image
 from src.pipeline import FoodQualityPipeline
 
-st.set_page_config(page_title="Gıda Kalite Kontrol - MVP", layout="wide")
+st.set_page_config(page_title="Kuru Gıda Görüntü İşleme", layout="wide")
 
-st.title("🔬 Kuru Gıda Kalite Kontrol İstasyonu")
-st.markdown("Mikroskobik/makro gıda görüntüsü yükleyerek yüzey anomalilerini inceleyin.")
+st.title("🔬 Kuru Gıda Görüntü İyileştirme ve Segmentasyon")
+st.markdown(
+    "Kuru gıda görüntülerinde yoğunluk farkına sahip bölgeleri görünür hale getiren "
+    "klasik görüntü işleme demosu."
+)
 
 # Sol Menü: Parametre Ayarları
 st.sidebar.header("⚙️ Pipeline Parametreleri")
@@ -46,5 +49,14 @@ if uploaded_file is not None:
     with col3:
         st.subheader("İkili Maske (Binary Mask)")
         st.image(results["final_mask"], use_container_width=True, clamp=True)
+
+    with st.expander("İş akışı ve sınırlama"):
+        st.markdown(
+            "**İş akışı:** RGB → HSI intensity → histogram eşitleme → Otsu "
+            "eşikleme → morphological opening → morphological closing.\n\n"
+            "**Sınırlama:** Bu maske, yalnızca yoğunluk farkına sahip bölgeleri "
+            "gösterir; küf, kusur veya herhangi bir materyal için doğrulama ya da "
+            "sınıflandırma sonucu değildir."
+        )
 else:
     st.info("Lütfen analiz etmek için yukarıdan bir gıda fotoğrafı yükleyin.")

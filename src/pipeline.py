@@ -59,6 +59,11 @@ class FoodQualityPipeline:
         binary_mask: np.ndarray, open_ksize: int = 3, close_ksize: int = 5
     ) -> np.ndarray:
         """Küçük gürültüleri silmek için Opening, boşlukları doldurmak için Closing uygular."""
+        if open_ksize < 1 or close_ksize < 1:
+            raise ValueError("Morfoloji kernel boyutları en az 1 olmalıdır.")
+        if open_ksize % 2 == 0 or close_ksize % 2 == 0:
+            raise ValueError("Morfoloji kernel boyutları tek sayı olmalıdır.")
+
         kernel_open = cv2.getStructuringElement(
             cv2.MORPH_ELLIPSE, (open_ksize, open_ksize)
         )
@@ -89,5 +94,6 @@ class FoodQualityPipeline:
         return {
             "original_rgb": image_rgb,
             "enhanced": enhanced,
+            "otsu_mask": otsu_mask,
             "final_mask": final_mask,
         }

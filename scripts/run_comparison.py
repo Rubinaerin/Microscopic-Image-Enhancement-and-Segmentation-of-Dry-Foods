@@ -1,5 +1,4 @@
 import os
-import glob
 import cv2
 import matplotlib.pyplot as plt
 from src.pipeline import FoodQualityPipeline
@@ -9,7 +8,12 @@ OUT_DIR = "data/processed"
 os.makedirs(OUT_DIR, exist_ok=True)
 
 pipeline = FoodQualityPipeline()
-image_paths = glob.glob(os.path.join(RAW_DIR, "*.*"))
+SUPPORTED_EXTENSIONS = (".jpg", ".jpeg", ".png")
+image_paths = [
+    os.path.join(RAW_DIR, filename)
+    for filename in sorted(os.listdir(RAW_DIR))
+    if filename.lower().endswith(SUPPORTED_EXTENSIONS)
+]
 
 if not image_paths:
     print(f"Uyarı: {RAW_DIR} klasöründe görsel bulunamadı!")
