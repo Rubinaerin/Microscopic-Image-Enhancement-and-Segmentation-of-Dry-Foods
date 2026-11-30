@@ -17,6 +17,10 @@ st.sidebar.header("⚙️ Pipeline Parameters")
 blur_ksize = st.sidebar.slider("Gaussian Blur Kernel", min_value=1, max_value=15, value=5, step=2)
 open_ksize = st.sidebar.slider("Morphological Opening Kernel", min_value=1, max_value=15, value=3, step=2)
 close_ksize = st.sidebar.slider("Morphological Closing Kernel", min_value=1, max_value=15, value=5, step=2)
+invert_mask = st.sidebar.checkbox(
+    "Invert Binary Mask",
+    help="Enable this when the structures of interest are darker than the background.",
+)
 
 uploaded_file = st.file_uploader("Upload an Image (JPG, PNG)", type=["jpg", "jpeg", "png"])
 
@@ -33,6 +37,7 @@ if uploaded_file is not None:
         blur_ksize=blur_ksize,
         open_ksize=open_ksize,
         close_ksize=close_ksize,
+        invert_mask=invert_mask,
     )
 
     # Show the three processing stages side by side.
@@ -40,15 +45,15 @@ if uploaded_file is not None:
 
     with col1:
         st.subheader("Original Image")
-        st.image(results["original_rgb"], use_container_width=True)
+        st.image(results["original_rgb"], width="stretch")
 
     with col2:
         st.subheader("Enhanced Image")
-        st.image(results["enhanced"], use_container_width=True, clamp=True)
+        st.image(results["enhanced"], width="stretch", clamp=True)
 
     with col3:
         st.subheader("Binary Mask")
-        st.image(results["final_mask"], use_container_width=True, clamp=True)
+        st.image(results["final_mask"], width="stretch", clamp=True)
 
     with st.expander("Workflow and Limitation"):
         st.markdown(

@@ -19,7 +19,10 @@ class FoodQualityPipeline:
 
         # Saturation
         min_rgb = np.minimum(np.minimum(R, G), B)
-        S = 1.0 - (3.0 / (R + G + B + 1e-6)) * min_rgb
+        rgb_sum = R + G + B
+        S = np.zeros_like(rgb_sum)
+        non_black = rgb_sum > 1e-6
+        S[non_black] = 1.0 - (3.0 * min_rgb[non_black] / rgb_sum[non_black])
         S = np.clip(S, 0, 1)
 
         # Hue
@@ -40,8 +43,13 @@ class FoodQualityPipeline:
         return enhanced
 
     @staticmethod
-    def apply_otsu(enhanced_img: np.ndarray, blur_ksize: int = 5) -> np.ndarray:
-        """Apply optional Gaussian blur followed by Otsu thresholding."""
+    def apply_otsu(
+        enhanced_img: np.ndarray, blur_ksize: int = 5, invert: bool = False
+    ) -> np.ndarray:
+        """Apply optional Gaussian blur followed by Otsu thresholding.
+
+        Set ``invert`` when the relevant structures are darker than the background.
+        """
         if blur_ksize > 1:
             # Gaussian kernels must have odd dimensions.
             k = blur_ksize if blur_ksize % 2 == 1 else blur_ksize + 1
@@ -49,9 +57,8 @@ class FoodQualityPipeline:
         else:
             blurred = enhanced_img
 
-        _, binary_mask = cv2.threshold(
-            blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU
-        )
+        threshold_type = cv2.THRESH_BINARY_INV if invert else cv2.THRESH_BINARY
+        _, binary_mask = cv2.threshold(blurred, 0, 255, threshold_type + cv2.THRESH_OTSU)
         return binary_mask
 
     @staticmethod
@@ -81,12 +88,15 @@ class FoodQualityPipeline:
         blur_ksize: int = 5,
         open_ksize: int = 3,
         close_ksize: int = 5,
+        invert_mask: bool = False,
     ) -> dict[str, np.ndarray]:
         """Run the full pipeline and return the intermediate outputs."""
         image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
         _, _, intensity = self.rgb_to_hsi(image_rgb)
         enhanced = self.enhance_intensity(intensity)
-        otsu_mask = self.apply_otsu(enhanced, blur_ksize=blur_ksize)
+        otsu_mask = self.apply_otsu(
+            enhanced, blur_ksize=blur_ksize, invert=invert_mask
+        )
         final_mask = self.apply_morphology(
             otsu_mask, open_ksize=open_ksize, close_ksize=close_ksize
         )

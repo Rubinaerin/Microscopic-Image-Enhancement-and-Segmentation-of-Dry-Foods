@@ -45,7 +45,8 @@ else:
         axes[2].set_title("Binary Mask (Otsu + Morphology)")
         axes[2].axis("off")
 
-        out_path = os.path.join(OUT_DIR, f"compare_{filename}.png")
+        stem, _ = os.path.splitext(filename)
+        out_path = os.path.join(OUT_DIR, f"compare_{stem}.png")
         plt.tight_layout()
         plt.savefig(out_path, dpi=150)
         plt.close()

@@ -38,8 +38,9 @@ streamlit run app.py
 ```
 
 Upload a JPG or PNG image and adjust the Gaussian blur, opening, and closing
-kernel sizes in the sidebar. The interface displays the original image, the
-histogram-equalized intensity image, and the final binary mask.
+kernel sizes in the sidebar. Enable **Invert Binary Mask** when darker
+structures should be represented in white. The interface displays the original
+image, the histogram-equalized intensity image, and the final binary mask.
 
 ## Generate comparison images in batch
 
