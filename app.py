@@ -21,6 +21,11 @@ invert_mask = st.sidebar.checkbox(
     "Invert Binary Mask",
     help="Enable this when the structures of interest are darker than the background.",
 )
+crop_borders = st.sidebar.checkbox(
+    "Crop Black Screenshot Borders",
+    value=True,
+    help="Remove predominantly black video or screenshot borders before processing.",
+)
 
 uploaded_file = st.file_uploader("Upload an Image (JPG, PNG)", type=["jpg", "jpeg", "png"])
 
@@ -38,6 +43,7 @@ if uploaded_file is not None:
         open_ksize=open_ksize,
         close_ksize=close_ksize,
         invert_mask=invert_mask,
+        crop_borders=crop_borders,
     )
 
     # Show the three processing stages side by side.

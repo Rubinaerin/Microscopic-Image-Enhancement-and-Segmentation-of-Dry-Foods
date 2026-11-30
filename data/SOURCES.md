@@ -24,3 +24,10 @@ about food quality, safety, or material classification.
 
 These images are illustrative inputs for the same classical image-processing
 workflow and are not ground-truth segmentation data.
+
+## Acquisition limitation
+
+Both sets are screenshots from public videos rather than images acquired under
+controlled project conditions. Lighting, microscope configuration, and recording
+settings were not controlled by this project. A written record of the creator's
+permission should be retained outside the public repository.

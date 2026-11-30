@@ -43,6 +43,24 @@ class FoodQualityPipeline:
         return enhanced
 
     @staticmethod
+    def crop_black_borders(image_bgr: np.ndarray, threshold: int = 20) -> np.ndarray:
+        """Remove predominantly black screenshot borders when they are present.
+
+        A row or column is retained when more than half of its pixels are above
+        the darkness threshold. The original image is returned if no valid crop
+        can be determined.
+        """
+        gray = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2GRAY)
+        valid = gray > threshold
+        cols = np.where(valid.mean(axis=0) > 0.5)[0]
+        rows = np.where(valid.mean(axis=1) > 0.5)[0]
+
+        if cols.size == 0 or rows.size == 0:
+            return image_bgr
+
+        return image_bgr[rows[0] : rows[-1] + 1, cols[0] : cols[-1] + 1]
+
+    @staticmethod
     def apply_otsu(
         enhanced_img: np.ndarray, blur_ksize: int = 5, invert: bool = False
     ) -> np.ndarray:
@@ -89,8 +107,12 @@ class FoodQualityPipeline:
         open_ksize: int = 3,
         close_ksize: int = 5,
         invert_mask: bool = False,
+        crop_borders: bool = True,
     ) -> dict[str, np.ndarray]:
         """Run the full pipeline and return the intermediate outputs."""
+        if crop_borders:
+            image_bgr = self.crop_black_borders(image_bgr)
+
         image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
         _, _, intensity = self.rgb_to_hsi(image_rgb)
         enhanced = self.enhance_intensity(intensity)

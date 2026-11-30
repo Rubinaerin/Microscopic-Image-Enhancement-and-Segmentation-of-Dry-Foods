@@ -43,6 +43,10 @@ kernel sizes in the sidebar. Enable **Invert Binary Mask** when darker
 structures should be represented in white. The interface displays the original
 image, the histogram-equalized intensity image, and the final binary mask.
 
+**Crop Black Screenshot Borders** is enabled by default. It removes predominantly
+black video or screenshot margins before enhancement and thresholding. Disable it
+for intentionally dark images where an edge may contain relevant content.
+
 ## Generate comparison images in batch
 
 Place input images anywhere under `data/raw/`, then run:
@@ -59,6 +63,11 @@ The script saves a three-panel comparison image for every supported input in
 The repository includes cornflakes microscopy screenshots at 40x and 100x,
 plus three dried fruit chips microscopy screenshots. Their source and permission
 record are available in [`data/SOURCES.md`](data/SOURCES.md).
+
+The screenshots contain video overlays and capture artifacts, including
+magnification labels, circular field-of-view edges, air-bubble-like rings, and
+occasional bright reflections. Their acquisition conditions were not controlled
+by this project, so they are illustrative examples rather than experimental data.
 
 ## Limitation
 
