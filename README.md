@@ -19,8 +19,9 @@ project brief without identifying or classifying any material.
 app.py                    Streamlit interactive demo
 src/pipeline.py           Reusable image-processing pipeline
 scripts/run_comparison.py Batch comparison-image generator
-data/raw/                 Input JPG or PNG images
+data/raw/                 Input JPG or PNG images, including microscopy samples
 data/processed/           Generated comparison images
+data/SOURCES.md           Source and permission record for supplied samples
 ```
 
 ## Installation
@@ -44,7 +45,7 @@ image, the histogram-equalized intensity image, and the final binary mask.
 
 ## Generate comparison images in batch
 
-Place input images in `data/raw/`, then run:
+Place input images anywhere under `data/raw/`, then run:
 
 ```bash
 python scripts/run_comparison.py
@@ -52,6 +53,12 @@ python scripts/run_comparison.py
 
 The script saves a three-panel comparison image for every supported input in
 `data/processed/`.
+
+## Supplied microscopy samples
+
+The repository includes three cornflakes microscopy screenshots: one 40x image
+and two 100x images. Their source and permission record are available in
+[`data/SOURCES.md`](data/SOURCES.md).
 
 ## Limitation
 

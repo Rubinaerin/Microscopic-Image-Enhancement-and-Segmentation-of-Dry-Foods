@@ -1,5 +1,6 @@
 import os
 import sys
+from pathlib import Path
 import cv2
 import matplotlib.pyplot as plt
 
@@ -9,28 +10,28 @@ if PROJECT_ROOT not in sys.path:
 
 from src.pipeline import FoodQualityPipeline
 
-RAW_DIR = "data/raw"
-OUT_DIR = "data/processed"
-os.makedirs(OUT_DIR, exist_ok=True)
+RAW_DIR = Path("data/raw")
+OUT_DIR = Path("data/processed")
+OUT_DIR.mkdir(exist_ok=True)
 
 pipeline = FoodQualityPipeline()
 SUPPORTED_EXTENSIONS = (".jpg", ".jpeg", ".png")
 image_paths = [
-    os.path.join(RAW_DIR, filename)
-    for filename in sorted(os.listdir(RAW_DIR))
-    if filename.lower().endswith(SUPPORTED_EXTENSIONS)
+    path
+    for path in sorted(RAW_DIR.rglob("*"))
+    if path.is_file() and path.suffix.lower() in SUPPORTED_EXTENSIONS
 ]
 
 if not image_paths:
     print(f"Warning: no images were found in {RAW_DIR}.")
 else:
     for path in image_paths:
-        img = cv2.imread(path)
+        img = cv2.imread(str(path))
         if img is None:
             continue
 
         results = pipeline.run(img)
-        filename = os.path.basename(path)
+        filename = path.name
 
         fig, axes = plt.subplots(1, 3, figsize=(15, 5))
         axes[0].imshow(results["original_rgb"])
@@ -45,8 +46,8 @@ else:
         axes[2].set_title("Binary Mask (Otsu + Morphology)")
         axes[2].axis("off")
 
-        stem, _ = os.path.splitext(filename)
-        out_path = os.path.join(OUT_DIR, f"compare_{stem}.png")
+        stem = path.stem
+        out_path = OUT_DIR / f"compare_{stem}.png"
         plt.tight_layout()
         plt.savefig(out_path, dpi=150)
         plt.close()
