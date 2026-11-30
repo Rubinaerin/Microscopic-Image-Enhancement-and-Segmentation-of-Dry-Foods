@@ -19,8 +19,10 @@ project brief without identifying or classifying any material.
 app.py                    Streamlit interactive demo
 src/pipeline.py           Reusable image-processing pipeline
 scripts/run_comparison.py Batch comparison-image generator
+scripts/compare_methods.py IoU/Dice evaluation of enhancement methods
 data/raw/                 Input JPG or PNG images, including microscopy samples
 data/processed/           Generated comparison images
+data/masks/               Hand-drawn binary reference masks (when available)
 data/SOURCES.md           Source and permission record for supplied samples
 ```
 
@@ -57,6 +59,40 @@ python scripts/run_comparison.py
 
 The script saves a three-panel comparison image for every supported input in
 `data/processed/`.
+
+## Compare enhancement methods
+
+The project includes a script to compare no equalization, histogram
+equalization, and CLAHE against hand-drawn reference masks using IoU and Dice.
+
+First, export the cropped microscopy images to annotate:
+
+```bash
+python scripts/compare_methods.py --prepare
+```
+
+Open three or four images from `data/annotation/` in an image editor. Draw the
+chosen foreground in solid white and the background in solid black, then save
+each mask with the same filename under `data/masks/`. Draw masks without
+consulting the pipeline output to avoid bias.
+
+Compute the scores with white representing bright structures:
+
+```bash
+python scripts/compare_methods.py
+```
+
+Use `--invert` when the reference foreground represents darker structures.
+Cornflakes and dried fruit chips can be scored separately when they use
+different foreground definitions:
+
+```bash
+python scripts/compare_methods.py --invert --pattern "cornflakes*"
+python scripts/compare_methods.py --pattern "dried*"
+```
+
+The script saves score tables to `results/`. These scores describe only the
+annotated sample; do not claim general method superiority from this small set.
 
 ## Supplied microscopy samples
 
