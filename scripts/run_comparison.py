@@ -1,6 +1,12 @@
 import os
+import sys
 import cv2
 import matplotlib.pyplot as plt
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from src.pipeline import FoodQualityPipeline
 
 RAW_DIR = "data/raw"
@@ -16,7 +22,7 @@ image_paths = [
 ]
 
 if not image_paths:
-    print(f"Uyarı: {RAW_DIR} klasöründe görsel bulunamadı!")
+    print(f"Warning: no images were found in {RAW_DIR}.")
 else:
     for path in image_paths:
         img = cv2.imread(path)
@@ -28,19 +34,19 @@ else:
 
         fig, axes = plt.subplots(1, 3, figsize=(15, 5))
         axes[0].imshow(results["original_rgb"])
-        axes[0].set_title("Orijinal (RGB)")
+        axes[0].set_title("Original (RGB)")
         axes[0].axis("off")
 
         axes[1].imshow(results["enhanced"], cmap="gray")
-        axes[1].set_title("İyileştirilmiş (HSI-I + HistEq)")
+        axes[1].set_title("Enhanced (HSI-I + HistEq)")
         axes[1].axis("off")
 
         axes[2].imshow(results["final_mask"], cmap="gray")
-        axes[2].set_title("İkili Maske (Otsu + Morfoloji)")
+        axes[2].set_title("Binary Mask (Otsu + Morphology)")
         axes[2].axis("off")
 
         out_path = os.path.join(OUT_DIR, f"compare_{filename}.png")
         plt.tight_layout()
         plt.savefig(out_path, dpi=150)
         plt.close()
-        print(f"Kaydedildi: {out_path}")
+        print(f"Saved: {out_path}")

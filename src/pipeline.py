@@ -4,46 +4,46 @@ import numpy as np
 
 class FoodQualityPipeline:
     """
-    Kuru gıda mikroskobik görüntüleri için klasik görüntü işleme pipeline'ı.
-    Adımlar: RGB->HSI -> Histogram Eşitleme -> Otsu Eşikleme -> Morfolojik İşlemler
+    Classical image-processing pipeline for dry-food microscopic images.
+    Workflow: RGB -> HSI -> histogram equalization -> Otsu thresholding -> morphology.
     """
 
     @staticmethod
     def rgb_to_hsi(image_rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """RGB görüntüyü HSI (Hue, Saturation, Intensity) kanallarına ayırır."""
+        """Split an RGB image into HSI (Hue, Saturation, Intensity) channels."""
         img = image_rgb.astype(np.float32) / 255.0
         R, G, B = img[:, :, 0], img[:, :, 1], img[:, :, 2]
 
-        # Intensity (Yoğunluk)
+        # Intensity
         I = (R + G + B) / 3.0
 
-        # Saturation (Doygunluk)
+        # Saturation
         min_rgb = np.minimum(np.minimum(R, G), B)
         S = 1.0 - (3.0 / (R + G + B + 1e-6)) * min_rgb
         S = np.clip(S, 0, 1)
 
-        # Hue (Renk Özü)
+        # Hue
         num = 0.5 * ((R - G) + (R - B))
         den = np.sqrt((R - G) ** 2 + (R - B) * (G - B)) + 1e-6
         theta = np.arccos(np.clip(num / den, -1.0, 1.0))
 
         H = np.where(B <= G, theta, 2 * np.pi - theta)
-        H = H / (2 * np.pi)  # [0, 1] aralığına normalize et
+        H = H / (2 * np.pi)  # Normalize to the [0, 1] range.
 
         return H, S, I
 
     @staticmethod
     def enhance_intensity(intensity: np.ndarray) -> np.ndarray:
-        """Intensity kanalı üzerinde Histogram Eşitleme uygular."""
+        """Apply histogram equalization to the intensity channel."""
         intensity_uint8 = np.clip(intensity * 255, 0, 255).astype(np.uint8)
         enhanced = cv2.equalizeHist(intensity_uint8)
         return enhanced
 
     @staticmethod
     def apply_otsu(enhanced_img: np.ndarray, blur_ksize: int = 5) -> np.ndarray:
-        """Gürültüyü azaltmak için opsiyonel Gaussian Blur ve ardından Otsu Thresholding uygular."""
+        """Apply optional Gaussian blur followed by Otsu thresholding."""
         if blur_ksize > 1:
-            # Kernel boyutu tek sayı olmalı
+            # Gaussian kernels must have odd dimensions.
             k = blur_ksize if blur_ksize % 2 == 1 else blur_ksize + 1
             blurred = cv2.GaussianBlur(enhanced_img, (k, k), 0)
         else:
@@ -58,11 +58,11 @@ class FoodQualityPipeline:
     def apply_morphology(
         binary_mask: np.ndarray, open_ksize: int = 3, close_ksize: int = 5
     ) -> np.ndarray:
-        """Küçük gürültüleri silmek için Opening, boşlukları doldurmak için Closing uygular."""
+        """Use opening to reduce isolated noise and closing to fill narrow gaps."""
         if open_ksize < 1 or close_ksize < 1:
-            raise ValueError("Morfoloji kernel boyutları en az 1 olmalıdır.")
+            raise ValueError("Morphology kernel sizes must be at least 1.")
         if open_ksize % 2 == 0 or close_ksize % 2 == 0:
-            raise ValueError("Morfoloji kernel boyutları tek sayı olmalıdır.")
+            raise ValueError("Morphology kernel sizes must be odd numbers.")
 
         kernel_open = cv2.getStructuringElement(
             cv2.MORPH_ELLIPSE, (open_ksize, open_ksize)
@@ -82,7 +82,7 @@ class FoodQualityPipeline:
         open_ksize: int = 3,
         close_ksize: int = 5,
     ) -> dict[str, np.ndarray]:
-        """Tüm pipeline'ı çalıştırır ve ara çıktıları sözlük olarak döndürür."""
+        """Run the full pipeline and return the intermediate outputs."""
         image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
         _, _, intensity = self.rgb_to_hsi(image_rgb)
         enhanced = self.enhance_intensity(intensity)

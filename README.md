@@ -1,31 +1,59 @@
-# Kuru Gıda Görüntü İyileştirme ve Segmentasyon
+# Microscopic Image Enhancement and Segmentation of Dry Foods
 
-Bu proje, kuru gıda görüntülerinde klasik bilgisayarlı görü adımlarıyla
-yoğunluk farkına sahip bölgeleri daha görünür hale getirmek ve ikili maske
-oluşturmak için hazırlanmıştır.
+This project demonstrates a classical image-processing workflow for making
+intensity-based regions in dry-food images easier to inspect. It follows the
+project brief without identifying or classifying any material.
 
-## Mevcut iş akışı
+## Workflow
 
-1. RGB görüntüyü HSI yoğunluk kanalına dönüştürür.
-2. Histogram eşitleme ile kontrastı artırır.
-3. Otsu eşikleme ve morfolojik işlemlerle ikili maske üretir.
-4. Morphological opening ile küçük izole pikselleri azaltır.
-5. Morphological closing ile dar boşlukları doldurur ve yakın bölgeleri bağlar.
+1. Convert the RGB image to HSI and use its intensity channel.
+2. Apply histogram equalization to improve contrast.
+3. Generate a binary mask with Otsu thresholding.
+4. Apply morphological opening to reduce isolated noise.
+5. Apply morphological closing to fill narrow gaps and connect nearby regions.
+6. Compare the original image, enhanced image, and final binary mask.
 
-## Çalıştırma
+## Project structure
+
+```text
+app.py                    Streamlit interactive demo
+src/pipeline.py           Reusable image-processing pipeline
+scripts/run_comparison.py Batch comparison-image generator
+data/raw/                 Input JPG or PNG images
+data/processed/           Generated comparison images
+```
+
+## Installation
 
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+```
+
+## Run the interactive application
+
+```bash
 streamlit run app.py
 ```
 
-Tarayıcıda açılan uygulamaya JPG veya PNG görüntüsü yükleyin. Sol paneldeki
-bulanıklaştırma ve morfoloji ayarları üretilen maskeyi etkiler.
+Upload a JPG or PNG image and adjust the Gaussian blur, opening, and closing
+kernel sizes in the sidebar. The interface displays the original image, the
+histogram-equalized intensity image, and the final binary mask.
 
-## Önemli sınırlama
+## Generate comparison images in batch
 
-Binary maske yoğunluk tabanlı bölgeleri gösterir; küf, kusur veya belirli bir
-materyal için doğrulama ya da sınıflandırma sonucu değildir. Örnek çıktılar
-görsel iş akışını göstermeye yöneliktir, deneysel sonuç değildir.
+Place input images in `data/raw/`, then run:
+
+```bash
+python scripts/run_comparison.py
+```
+
+The script saves a three-panel comparison image for every supported input in
+`data/processed/`.
+
+## Limitation
+
+The binary mask represents intensity-based regions only. It does not validate
+or classify mold, defects, or any particular material. The example outputs
+illustrate the processing workflow and are not experimental results.
