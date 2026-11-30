@@ -56,9 +56,9 @@ The script saves a three-panel comparison image for every supported input in
 
 ## Supplied microscopy samples
 
-The repository includes three cornflakes microscopy screenshots: one 40x image
-and two 100x images. Their source and permission record are available in
-[`data/SOURCES.md`](data/SOURCES.md).
+The repository includes cornflakes microscopy screenshots at 40x and 100x,
+plus three dried fruit chips microscopy screenshots. Their source and permission
+record are available in [`data/SOURCES.md`](data/SOURCES.md).
 
 ## Limitation
 
