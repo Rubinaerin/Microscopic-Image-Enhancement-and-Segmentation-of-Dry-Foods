@@ -76,6 +76,10 @@ chosen foreground in solid white and the background in solid black, then save
 each mask with the same filename under `data/masks/`. Draw masks without
 consulting the pipeline output to avoid bias.
 
+Use the image-specific foreground definitions in
+[`data/ANNOTATION_PROTOCOL.md`](data/ANNOTATION_PROTOCOL.md) to keep annotations
+consistent.
+
 Compute the scores with white representing bright structures:
 
 ```bash
