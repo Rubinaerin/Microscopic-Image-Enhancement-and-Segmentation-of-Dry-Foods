@@ -233,14 +233,16 @@ class FoodQualityPipeline:
 
         image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
         _, _, intensity = self.rgb_to_hsi(image_rgb)
+        intensity_u8 = np.clip(intensity * 255, 0, 255).astype(np.uint8)
         enhanced = self.enhance_intensity(
             intensity, method=enhance_method, clip_limit=clip_limit
         )
-        otsu_mask = self.apply_otsu(
-            enhanced,
-            blur_ksize=blur_ksize,
-            invert=invert_mask,
-            denoise_method=denoise_method,
+        denoised = self.denoise_image(
+            enhanced, method=denoise_method, ksize=blur_ksize
+        )
+        threshold_type = cv2.THRESH_BINARY_INV if invert_mask else cv2.THRESH_BINARY
+        otsu_threshold, otsu_mask = cv2.threshold(
+            denoised, 0, 255, threshold_type + cv2.THRESH_OTSU
         )
         final_mask = self.apply_morphology(
             otsu_mask, open_ksize=open_ksize, close_ksize=close_ksize
@@ -256,7 +258,9 @@ class FoodQualityPipeline:
 
         return {
             "original_rgb": image_rgb,
+            "intensity": intensity_u8,
             "enhanced": enhanced,
+            "otsu_threshold": float(otsu_threshold),
             "otsu_mask": otsu_mask,
             "final_mask": final_mask,
             "metrics": metrics,
