@@ -54,6 +54,41 @@ image, the histogram-equalized intensity image, and the final binary mask.
 black video or screenshot margins before enhancement and thresholding. Disable it
 for intentionally dark images where an edge may contain relevant content.
 
+## Controlled presentation demo
+
+For a short, repeatable live demonstration, use the following supplied images and
+keep the listed settings. This avoids choosing an untested image during the
+presentation.
+
+| Image | Settings | Point to demonstrate |
+| --- | --- | --- |
+| `data/raw/microscopy/cornflakes_100x_a.png` | Crop borders **on**; invert mask **on** | Selecting darker structures as foreground |
+| `data/raw/microscopy/dried_fruit_chips_a.png` | Crop borders **on**; invert mask **off** | Selecting brighter surface regions as foreground |
+
+In the Streamlit app, upload one image at a time and use the default kernel
+values (Gaussian 5, opening 3, closing 5). During the demonstration, point out
+the original image, enhanced image, final mask, histogram, Otsu threshold, and
+uncalibrated QC cards. The exported mask and CSV can then be downloaded directly
+from the interface.
+
+## Example result and QC output
+
+The following comparison was generated from `cornflakes_100x_a.png` using the
+batch reporting configuration: HSI intensity, CLAHE, bilateral denoising, Otsu
+thresholding, and morphology. It is an illustrative processing result, not a
+validated defect diagnosis.
+
+![Original image, enhanced intensity image, and final binary mask for a 100x cornflakes sample](data/processed/compare_cornflakes_100x_a.png)
+
+| Sample | Foreground mode | Segmented area | Regions | Largest region | Raw QC status |
+| --- | --- | ---: | ---: | ---: | --- |
+| `cornflakes_100x_a.png` | Bright | 52.24% | 34 | 47.57% | RISKLI* |
+| `dried_fruit_chips_a.png` | Bright | 37.53% | 90 | 26.76% | RISKLI* |
+
+\*The raw QC status uses an exploratory 5% mask-area threshold. It is not
+calibrated against manually annotated reference masks and must not be interpreted
+as a food-safety decision.
+
 ## Generate comparison images in batch
 
 Place input images anywhere under `data/raw/`, then run:
