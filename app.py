@@ -2,6 +2,9 @@ import streamlit as st
 import numpy as np
 import cv2
 import matplotlib.pyplot as plt
+import csv
+from io import StringIO
+from pathlib import Path
 from PIL import Image
 from src.pipeline import FoodQualityPipeline
 
@@ -114,6 +117,39 @@ if uploaded_file is not None:
         "QC status and segmented-area values are exploratory because threshold calibration "
         "with manually annotated reference masks has not yet been completed."
     )
+
+    safe_stem = Path(uploaded_file.name).stem.replace(" ", "_")
+    mask_ok, mask_png = cv2.imencode(".png", results["final_mask"])
+    if not mask_ok:
+        st.error("The binary mask could not be encoded for download.")
+    else:
+        download_col1, download_col2 = st.columns(2)
+        with download_col1:
+            st.download_button(
+                "Download Binary Mask (PNG)",
+                data=mask_png.tobytes(),
+                file_name=f"{safe_stem}_binary_mask.png",
+                mime="image/png",
+                width="stretch",
+            )
+
+        qc_row = {
+            "source_file": uploaded_file.name,
+            "otsu_threshold": round(results["otsu_threshold"], 2),
+            **metrics,
+        }
+        csv_buffer = StringIO()
+        writer = csv.DictWriter(csv_buffer, fieldnames=qc_row.keys())
+        writer.writeheader()
+        writer.writerow(qc_row)
+        with download_col2:
+            st.download_button(
+                "Download QC Summary (CSV)",
+                data=csv_buffer.getvalue().encode("utf-8-sig"),
+                file_name=f"{safe_stem}_qc_summary.csv",
+                mime="text/csv",
+                width="stretch",
+            )
 
     with st.expander("Detected Region Details"):
         if results["regions"]:
