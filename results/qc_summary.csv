@@ -1,0 +1,10 @@
+﻿timestamp,image,source_type,mask_mode,calibration_status,anomaly_pixels,total_pixels,anomaly_ratio_pct,contour_count,largest_contour_area,largest_contour_pct,risk_threshold_pct,qc_status
+2026-12-19 19:18:47,eugene-golovesov-8kudXIR1Zpo-unsplash.jpg,macro,bright_foreground,uncalibrated_otsu,5741686,11862144,48.4034,326,191061.0,1.6107,5.0,RISKLI
+2026-12-19 19:18:47,cornflakes_100x_a.png,microscopy,bright_foreground,uncalibrated_otsu,251973,482328,52.241,34,229445.0,47.5703,5.0,RISKLI
+2026-12-19 19:18:47,cornflakes_100x_b.png,microscopy,bright_foreground,uncalibrated_otsu,274724,482328,56.9579,5,426260.0,88.3755,5.0,RISKLI
+2026-12-19 19:18:47,cornflakes_40x.png,microscopy,bright_foreground,uncalibrated_otsu,378474,482328,78.4682,14,367085.5,76.107,5.0,RISKLI
+2026-12-19 19:18:47,dried_fruit_chips_a.png,microscopy,bright_foreground,uncalibrated_otsu,181001,482328,37.5265,90,129090.5,26.764,5.0,RISKLI
+2026-12-19 19:18:47,dried_fruit_chips_b.png,microscopy,bright_foreground,uncalibrated_otsu,196691,482328,40.7795,132,67440.0,13.9822,5.0,RISKLI
+2026-12-19 19:18:47,dried_fruit_chips_c.png,microscopy,bright_foreground,uncalibrated_otsu,251491,482328,52.1411,44,252888.5,52.4308,5.0,RISKLI
+2026-12-19 19:18:47,monaz-hastam-iu8XMwUcjeU-unsplash.jpg,macro,bright_foreground,uncalibrated_otsu,9688811,18785005,51.5774,459,837092.0,4.4562,5.0,RISKLI
+2026-12-19 19:18:47,pexels-eva-bronzini-6086004.jpg,macro,bright_foreground,uncalibrated_otsu,12174507,20446296,59.5438,534,3018539.5,14.7633,5.0,RISKLI
