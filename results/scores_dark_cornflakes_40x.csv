@@ -1,0 +1,4 @@
+image,method,foreground,iou,dice
+cornflakes_40x.png,none,dark,0.6093,0.7572
+cornflakes_40x.png,histeq,dark,0.5016,0.6681
+cornflakes_40x.png,clahe,dark,0.6402,0.7806

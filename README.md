@@ -138,6 +138,25 @@ python scripts/compare_methods.py --pattern "dried*"
 The script saves score tables to `results/`. These scores describe only the
 annotated sample; do not claim general method superiority from this small set.
 
+### Preliminary reference-mask evaluation
+
+Two cornflakes microscopy images were manually annotated following the
+[annotation protocol](data/ANNOTATION_PROTOCOL.md). The aggregate output is
+available in [`results/scores_dark_cornflakes.csv`](results/scores_dark_cornflakes.csv).
+
+| Method | Mean IoU | Mean Dice |
+| --- | ---: | ---: |
+| No enhancement | **0.370** | **0.494** |
+| Histogram equalization | 0.303 | 0.428 |
+| CLAHE | 0.367 | 0.475 |
+
+On the clearer `cornflakes_40x.png` sample, CLAHE achieved the best score
+(IoU 0.640; Dice 0.781). The more ambiguous `cornflakes_100x_a.png` sample
+had low scores for every method because of diffuse boundaries and screenshot
+artifacts. Therefore, these preliminary two-image averages should be read as
+an illustration of sensitivity to image quality, not as a general ranking of
+enhancement methods.
+
 ## Batch processing and folder automation
 
 Process every supported image in a folder:
