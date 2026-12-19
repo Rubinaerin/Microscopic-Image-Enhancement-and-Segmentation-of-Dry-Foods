@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+      - ./incoming:/app/incoming
+
+  watcher:
+    build: .
+    command: python scripts/watch_folder.py --watch-dir /app/incoming --output /app/results/watched
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+      - ./incoming:/app/incoming
