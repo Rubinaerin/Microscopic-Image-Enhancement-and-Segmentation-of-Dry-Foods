@@ -20,6 +20,11 @@ app.py                    Streamlit interactive demo
 src/pipeline.py           Reusable image-processing pipeline
 scripts/run_comparison.py Batch comparison-image generator
 scripts/compare_methods.py IoU/Dice evaluation of enhancement methods
+scripts/batch_process.py  Folder or ZIP batch QC processor
+scripts/watch_folder.py   Automated folder watcher for new images
+scripts/live_camera.py    Live USB camera or microscope QC preview
+src/automation.py         Shared automation helpers
+tests/                    Pytest unit tests
 data/raw/                 Input JPG or PNG images, including microscopy samples
 data/processed/           Generated comparison images
 data/masks/               Hand-drawn binary reference masks (when available)
@@ -97,6 +102,93 @@ python scripts/compare_methods.py --pattern "dried*"
 
 The script saves score tables to `results/`. These scores describe only the
 annotated sample; do not claim general method superiority from this small set.
+
+## Batch processing and folder automation
+
+Process every supported image in a folder:
+
+```bash
+python scripts/batch_process.py --input data/raw/microscopy
+```
+
+Process a ZIP archive without extracting it manually:
+
+```bash
+python scripts/batch_process.py --input incoming_images.zip --output results/batch_run
+```
+
+Each run saves binary masks under the selected output directory and a
+`batch_qc_summary.csv` containing the `run_with_details(...)` QC metrics.
+
+To process images automatically as they are copied into a folder:
+
+```bash
+python scripts/watch_folder.py --watch-dir incoming --output results/watched
+```
+
+The watcher processes newly created or moved JPG and PNG files. Press `Ctrl+C`
+to stop it.
+
+## Live camera or microscope feed
+
+Connect a USB microscope or camera, then run:
+
+```bash
+python scripts/live_camera.py --camera 0
+```
+
+The live preview displays FPS, the uncalibrated QC status, and mask ratio.
+Press `S` to save the current camera frame and binary mask in `data/snapshots/`.
+Press `Q` or `Esc` to close the preview. Try another camera index such as `1`
+if the default camera is unavailable.
+
+## Tests
+
+```bash
+pytest
+```
+
+The tests cover HSI edge handling, black-border cropping, the
+`run_with_details(...)` result contract, and batch output generation.
+
+## Docker
+
+Start the Streamlit app and folder watcher together:
+
+```bash
+docker compose up --build
+```
+
+Open `http://localhost:8501` for the app. Copy images into `incoming/` to have
+the watcher process them automatically. Batch results are written to `results/`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Image / ZIP / Camera] --> B[Input adapters]
+    B --> C[FoodQualityPipeline.run_with_details]
+    C --> D[Enhanced image]
+    C --> E[Binary mask]
+    C --> F[Metrics and regions]
+    E --> G[Batch masks / live preview]
+    F --> H[CSV / PDF reports]
+    I[Streamlit app] --> C
+    J[Folder watcher] --> B
+```
+
+## Development log
+
+| Week | Scope | Deliverable |
+| --- | --- | --- |
+| 1 | Core classical pipeline | HSI conversion, histogram equalization, Otsu, morphology |
+| 2 | Interactive demonstration | Streamlit parameter controls and comparison outputs |
+| 3 | QC reporting | Mask ratio, contour metrics, CSV and PDF exports |
+| 4 | Method comparison | CLAHE/denoising options and batch comparison outputs |
+| 5 | Automation | Folder/ZIP batch processing and watchdog integration |
+| 6 | Live operation | OpenCV camera stream, FPS overlay, snapshot saving |
+| 7 | Region descriptors | Hue, intensity variation, circularity, and basic categories |
+| 8 | Delivery | Pytest suite, Docker setup, architecture diagram, and documentation |
 
 ## Supplied microscopy samples
 
